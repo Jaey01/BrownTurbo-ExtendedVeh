@@ -158,6 +158,10 @@ jobs:
             Copy-Item $clientDll.FullName "dist/brownturbo-extendedveh.asi" -Force
           }
         }
+        # DLL pendukung client (zlib, imgui, bass, dll)
+        New-Item -ItemType Directory -Force -Path "dist/client-dll"
+        Get-ChildItem -Path "Client/bin", "build/Client/vcpkg_installed/x86-windows/bin", "Client/deps/plugin-sdk/shared/bass" -Filter "*.dll" -Recurse -ErrorAction SilentlyContinue | Copy-Item -Destination "dist/client-dll" -Force
+
         # Find server DLL
         $serverDll = Get-ChildItem -Path "Server", "build/Server" -Filter "*extended-vehicles*.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($serverDll) {
@@ -168,7 +172,9 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: BrownTurbo-ExtendedVeh-Win32-ASI-${{ matrix.build-type }}
-        path: dist/brownturbo-extendedveh.asi
+        path: |
+          dist/brownturbo-extendedveh.asi
+          dist/client-dll/*.dll
         if-no-files-found: error
 
     - name: Upload Windows Server Artifact (DLL)
